@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generador de Presupuesto con Buscador</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @media print {
+      body {
+        background: white;
+        color: black;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-border {
+        border: 1px solid #e5e7eb !important;
+      }
+      .shadow-md {
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen py-8 px-4">
+
+  <div class="max-w-5xl mx-auto bg-white rounded-xl shadow-md overflow-hidden border border-gray-100 print-border">
+    
+    <div class="no-print bg-gradient-to-r from-blue-600 to-indigo-700 p-6 text-white flex flex-col md:flex-row justify-between items-center gap-4">
+      <div>
+        <h1 class="text-2xl font-bold">Generador de Presupuestos Interactivos</h1>
+        <p class="text-sm text-blue-100 font-medium">Busca clientes preguardados, cotiza de inmediato e imprime en PDF.</p>
+      </div>
+      <button onclick="window.print()" class="bg-white text-blue-700 font-semibold px-6 py-2.5 rounded-lg shadow hover:bg-blue-50 transition duration-150 flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        Imprimir / Guardar PDF
+      </button>
+    </div>
+
+    <div class="p-8 space-y-8">
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        
+        <div class="bg-gray-50 p-6 rounded-lg border border-gray-100 print-border">
+          <h2 class="text-lg font-bold text-gray-700 border-b pb-2 mb-4 flex items-center gap-2">
+            <span class="text-indigo-600">🏢</span> Configuración de la Empresa
+          </h2>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">NIT / RUT</label>
+              <input type="text" placeholder="Ej. 900.123.456-1" class="w-full bg-white border border-gray-300 rounded p-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Nombre de la Empresa</label>
+              <input type="text" placeholder="Ej. Soluciones Globales S.A.S." class="w-full bg-white border border-gray-300 rounded p-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Ciudad</label>
+                <input type="text" placeholder="Ej. Bogotá" class="w-full bg-white border border-gray-300 rounded p-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Teléfono</label>
+                <input type="text" placeholder="Ej. +57 300 123 4567" class="w-full bg-white border border-gray-300 rounded p-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Email de Contacto</label>
+              <input type="email" placeholder="Ej. contacto@empresa.com" class="w-full bg-white border border-gray-300 rounded p-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-blue-50/40 p-6 rounded-lg border border-blue-100 print-border relative">
+          <h2 class="text-lg font-bold text-gray-700 border-b pb-2 mb-4 flex items-center gap-2">
+            <span class="text-blue-600">👤</span> Información del Cliente
+          </h2>
+
+          <div class="no-print mb-4 relative">
+            <label class="block text-xs font-bold text-blue-800 uppercase tracking-wider mb-1">🔍 Buscar Cliente Rápido</label>
+            <input 
+              type="text" 
+              id="inputBuscar" 
+              oninput="buscarCliente()" 
+              placeholder="Escribe el NIT o Nombre para buscar..." 
+              class="w-full bg-white border-2 border-blue-200 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-blue-300 font-medium"
+            />
+            <div id="listaResultados" class="absolute left-0 right-0 bg-white border border-gray-200 rounded-lg shadow-lg mt-1 max-h-48 overflow-y-auto hidden z-10">
+              </div>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">NIT / Cédula</label>
+              <input id="clienteNit" type="text" placeholder="Ej. 1.020.345.678" class="w-full bg-white border border-gray-300 rounded p-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Nombre Completo</label>
+              <input id="clienteNombre" type="text" placeholder="Ej. Juan Pérez Medina" class="w-full bg-white border border-gray-300 rounded p-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Ciudad</label>
+                <input id="clienteCiudad" type="text" placeholder="Ej. Medellín" class="w-full bg-white border border-gray-300 rounded p-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Teléfono</label>
+                <input id="clienteTelefono" type="text" placeholder="Ej. 315 987 6543" class="w-full bg-white border border-gray-300 rounded p-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Email</label>
+              <input id="clienteEmail" type="email" placeholder="Ej. juan.perez@email.com" class="w-full bg-white border border-gray-300 rounded p-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div>
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-lg font-bold text-gray-700 flex items-center gap-2">
+            <span>📝</span> Artículos en el Presupuesto
+          </h2>
+          <button onclick="agregarFila()" class="no-print bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-4 py-2 rounded shadow transition duration-150">
+            + Añadir Artículo
+          </button>
+        </div>
+
+        <div class="overflow-x-auto rounded-lg border border-gray-200">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Descripción del Artículo</th>
+                <th class="px-4 py-3 text-right text-xs font-bold text-gray-500 uppercase tracking-wider w-32">Cant.</th>
+                <th class="px-4 py-3 text-right text-xs font-bold text-gray-500 uppercase tracking-wider w-44">Precio Unitario ($)</th>
+                <th class="px-4 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider w-32 no-print">Apl. IVA (19%)</th>
+                <th class="px-4 py-3 text-right text-xs font-bold text-gray-500 uppercase tracking-wider w-48">Total ($)</th>
+                <th class="px-4 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider w-20 no-print">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpoTabla" class="bg-white divide-y divide-gray-200">
+              </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4 border-t border-gray-100">
+        <div>
+          <h3 class="text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">📌 Notas, Garantías y Observaciones</h3>
+          <textarea placeholder="Escribe aquí las condiciones comerciales, políticas de devolución, plazos de entrega..." rows="5" class="w-full bg-gray-50 border border-gray-300 rounded p-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+
+        <div class="bg-gray-50 p-6 rounded-lg space-y-3 self-start border border-gray-100 print-border">
+          <div class="flex justify-between items-center text-sm">
+            <span class="text-gray-500">Subtotal Neto:</span>
+            <span id="subtotal" class="font-semibold">$ 0.00</span>
+          </div>
+          <div class="flex justify-between items-center text-sm text-red-600">
+            <span>IVA total (19% sobre seleccionados):</span>
+            <span id="ivaTotal" class="font-semibold">$ 0.00</span>
+          </div>
+          <div class="flex justify-between items-center text-base font-bold text-gray-800 pt-3 border-t border-gray-200">
+            <span>TOTAL PRESUPUESTADO:</span>
+            <span id="granTotal" class="text-xl text-indigo-700">$ 0.00</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="bg-gray-100 p-4 text-center text-xs text-gray-500 border-t border-gray-200 print-border">
+      Este documento es una cotización informativa y no constituye una factura de venta formal.
+    </div>
+
+  </div>
+
+  <script>
+    // 1. BASE DE DATOS LOCAL DE CLIENTES (Puedes agregar, borrar o editar los que quieras aquí)
+    const baseDatosClientes = [
+      { nit: "10203040", nombre: "Carlos Alberto Restrepo", ciudad: "Medellín", telefono: "3113456789", email: "carlos.restrepo@mail.com" },
+      { nit: "900555111-2", nombre: "Sistemas del Caribe S.A.S.", ciudad: "Barranquilla", telefono: "6053459876", email: "compras@sistemascaribe.com" },
+      { nit: "800222333-1", nombre: "Comercializadora Alianza", ciudad: "Bogotá", telefono: "3004445566", email: "alianza@comercial.co" },
+      { nit: "79888999", nombre: "María Camila Ortiz", ciudad: "Cali", telefono: "3158889900", email: "camila.ortiz@outlook.com" }
+    ];
+
+    document.addEventListener("DOMContentLoaded", () => {
+      agregarFila();
+      
+      // Cerrar la lista de búsqueda si se hace clic fuera de ella
+      document.addEventListener("click", function(event) {
+        const buscador = document.getElementById("inputBuscar");
+        const lista = document.getElementById("listaResultados");
+        if (event.target !== buscador && event.target !== lista) {
+          lista.classList.add("hidden");
+        }
+      });
+    });
+
+    // 2. FUNCIÓN DE BÚSQUEDA INTERACTIVA
+    function buscarCliente() {
+      const query = document.getElementById("inputBuscar").value.toLowerCase().trim();
+      const lista = document.getElementById("listaResultados");
+      
+      // Si la búsqueda está vacía, ocultar lista
+      if (!query) {
+        lista.classList.add("hidden");
+        lista.innerHTML = "";
+        return;
+      }
+
+      // Filtrar clientes por Nombre o por NIT
+      const resultados = baseDatosClientes.filter(cliente => 
+        cliente.nombre.toLowerCase().includes(query) || 
+        cliente.nit.toLowerCase().includes(query)
+      );
+
+      // Si no hay resultados
+      if (resultados.length === 0) {
+        lista.innerHTML = `<div class="p-3 text-xs text-gray-500 italic">No se encontraron clientes</div>`;
+        lista.classList.remove("hidden");
+        return;
+      }
+
+      // Renderizar los resultados en el dropdown
+      lista.innerHTML = resultados.map(cliente => `
+        <div 
+          onclick="seleccionarCliente(${JSON.stringify(cliente).replace(/"/g, '&quot;')})"
+          class="p-3 hover:bg-blue-50 cursor-pointer border-b border-gray-100 last:border-b-0 text-sm transition"
+        >
+          <div class="font-semibold text-gray-800">${cliente.nombre}</div>
+          <div class="text-xs text-gray-500 font-mono">NIT: ${cliente.nit} | Ciudad: ${cliente.ciudad}</div>
+        </div>
+      `).join('');
+
+      lista.classList.remove("hidden");
+    }
+
+    // 3. AUTOCOMPLETAR LOS CAMPOS DEL FORMULARIO
+    function seleccionarCliente(cliente) {
+      document.getElementById("clienteNit").value = cliente.nit;
+      document.getElementById("clienteNombre").value = cliente.nombre;
+      document.getElementById("clienteCiudad").value = cliente.ciudad;
+      document.getElementById("clienteTelefono").value = cliente.telefono;
+      document.getElementById("clienteEmail").value = cliente.email;
+
+      // Limpiar y ocultar el buscador
+      document.getElementById("inputBuscar").value = "";
+      document.getElementById("listaResultados").classList.add("hidden");
+    }
+
+    // --- CÓDIGO DE FUNCIONAMIENTO DE LA TABLA Y MATEMÁTICAS ---
+    function agregarFila() {
+      const cuerpo = document.getElementById("cuerpoTabla");
+      const idUnico = Date.now();
+
+      const fila = document.createElement("tr");
+      fila.id = `fila-${idUnico}`;
+      fila.className = "hover:bg-gray-50 transition-colors";
+
+      fila.innerHTML = `
+        <td class="px-4 py-3">
+          <input type="text" placeholder="Nombre o detalle del artículo..." class="w-full bg-transparent border-b border-dashed border-gray-300 hover:border-gray-500 focus:border-indigo-500 focus:outline-none py-1 text-sm text-gray-800" />
+        </td>
+        <td class="px-4 py-3">
+          <input type="number" value="1" min="1" oninput="calcularTotales()" class="cant w-full text-right bg-transparent border-b border-dashed border-gray-300 hover:border-gray-500 focus:border-indigo-500 focus:outline-none py-1 text-sm text-gray-800" />
+        </td>
+        <td class="px-4 py-3">
+          <input type="number" value="0" min="0" oninput="calcularTotales()" class="precio w-full text-right bg-transparent border-b border-dashed border-gray-300 hover:border-gray-500 focus:border-indigo-500 focus:outline-none py-1 text-sm text-gray-800 font-mono" />
+        </td>
+        <td class="px-4 py-3 text-center no-print">
+          <input type="checkbox" checked onchange="calcularTotales()" class="iva-check h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500" />
+        </td>
+        <td class="px-4 py-3 text-right text-sm font-semibold text-gray-700 font-mono total-fila">
+          $ 0.00
+        </td>
+        <td class="px-4 py-3 text-center no-print">
+          <button onclick="eliminarFila(${idUnico})" class="text-red-500 hover:text-red-700 transition duration-150 p-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+            </svg>
+          </button>
+        </td>
+      `;
+
+      cuerpo.appendChild(fila);
+      calcularTotales();
+    }
+
+    function eliminarFila(id) {
+      const fila = document.getElementById(`fila-${id}`);
+      if (fila) {
+        fila.remove();
+        calcularTotales();
+      }
+    }
+
+    function calcularTotales() {
+      const filas = document.querySelectorAll("#cuerpoTabla tr");
+      let subtotalNeto = 0;
+      let totalIva = 0;
+
+      filas.forEach(fila => {
+        const cant = parseFloat(fila.querySelector(".cant").value) || 0;
+        const precio = parseFloat(fila.querySelector(".precio").value) || 0;
+        const aplicaIva = fila.querySelector(".iva-check").checked;
+
+        const totalFilaNeto = cant * precio;
+        const ivaFila = aplicaIva ? (totalFilaNeto * 0.19) : 0;
+
+        subtotalNeto += totalFilaNeto;
+        totalIva += ivaFila;
+
+        const totalConIvaFila = totalFilaNeto + ivaFila;
+        fila.querySelector(".total-fila").innerText = formatearMoneda(totalConIvaFila);
+      });
+
+      const granTotal = subtotalNeto + totalIva;
+
+      document.getElementById("subtotal").innerText = formatearMoneda(subtotalNeto);
+      document.getElementById("ivaTotal").innerText = formatearMoneda(totalIva);
+      document.getElementById("granTotal").innerText = formatearMoneda(granTotal);
+    }
+
+    function formatearMoneda(valor) {
+      return new Intl.NumberFormat('es-CO', {
+        style: 'currency',
+        currency: 'COP',
+        minimumFractionDigits: 2
+      }).format(valor);
+    }
+  </script>
+</body>
+</html>
